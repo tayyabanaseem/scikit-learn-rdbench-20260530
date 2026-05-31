@@ -55,12 +55,14 @@ def _wrap_in_pandas_container(
     if isinstance(data_to_wrap, pd.DataFrame):
         if columns is not None:
             data_to_wrap.columns = columns
-        if index is not None:
+        if index is not None and len(index) == len(data_to_wrap.index):
             data_to_wrap.index = index
+        elif index is not None:
+            # Return copy with default index if lengths don't match
+            return pd.DataFrame(data_to_wrap.to_numpy(), columns=data_to_wrap.columns)
         return data_to_wrap
 
     return pd.DataFrame(data_to_wrap, index=index, columns=columns)
-
 
 def _get_output_config(method, estimator=None):
     """Get output config based on estimator and global configuration.
